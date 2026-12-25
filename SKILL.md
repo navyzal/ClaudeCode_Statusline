@@ -77,6 +77,38 @@ jq --arg cfg "$CFG" '
 ' "$SETTINGS" > "${SETTINGS}.tmp" && mv "${SETTINGS}.tmp" "$SETTINGS"
 ```
 
+#### 구버전 정리
+
+예전 버전은 활동 배너와 자동 핸드오프용 훅을 등록했다. 지금은 쓰지 않으므로 설치할 때마다
+아래를 실행해 제거한다 (없으면 아무 일도 하지 않고, 다른 훅은 보존한다). 훅 등록을 먼저
+지운 뒤 스크립트를 `.bak.<ts>` 로 옮긴다.
+
+```bash
+jq '
+  if .hooks then
+    .hooks |= with_entries(
+      .value |= map(
+        if any(.hooks[]?; (.command // "") | test("(claude-activity|context-threshold-check)\\.sh"))
+        then .hooks |= map(select((.command // "") | test("(claude-activity|context-threshold-check)\\.sh") | not))
+             | select((.hooks | length) > 0)
+        else . end
+      )
+      | select((.value | length) > 0)
+    )
+    | if .hooks == {} then del(.hooks) else . end
+  else . end
+' "$SETTINGS" > "${SETTINGS}.tmp" && mv "${SETTINGS}.tmp" "$SETTINGS"
+
+for old in claude-activity.sh context-threshold-check.sh; do
+  if [ -f "$CFG/scripts/$old" ]; then
+    mv "$CFG/scripts/$old" "$CFG/scripts/${old}.bak.${TS}"
+  fi
+done
+```
+
+`CLAUDE_CONFIG_DIR` 로 설정 디렉토리를 여러 개 쓰면 **각각에 설치**한다. Codex 캐시
+(`/tmp/codex-usage.<uid>.json`) 를 공유하므로 한쪽만 구버전이면 다른 쪽 표시도 틀어진다.
+
 #### 설치 검증
 - `jq '.statusLine' "$SETTINGS"` 출력 확인.
 - `bash "$CFG/statusline-command.sh" <<< '{"session_id":"t","context_window":{"used_percentage":12},"model":{"display_name":"x"},"effort":{"level":"high"}}'`
@@ -108,6 +140,7 @@ date -u +"%Y-%m-%dT%H:%M:%SZ" > "$SKILL_DIR/assets/.synced_at"
 트리거: "Vic_Statusline 제거".
 
 - `settings.json` 의 `.statusLine` 삭제.
+- 구버전 훅과 스크립트가 남아 있으면 위 "구버전 정리" 를 실행.
 - 쉘 스크립트 2 개 (statusline-command / codex-usage) 는 `.bak.<ts>` 로 남기고 원본은 삭제.
 
 ## 지금 작동 여부 체크
