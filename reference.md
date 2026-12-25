@@ -27,7 +27,7 @@
 - 그 외     → 구독 모드. `~/.codex/logs_2.sqlite` 의 rate_limits 이벤트에서
   `~5h` / `~7d` 사용률·리셋 시각을 읽음.
 
-60 초 캐시 (`/tmp/codex-usage-cache.<uid>.json`) — 매 statusline 호출마다
+60 초 캐시 (`/tmp/codex-usage.<uid>.json`) — 매 statusline 호출마다
 SQLite 를 두드리지 않게 함.
 
 ## 디자인 의도
