@@ -1,15 +1,14 @@
 # Vic_Statusline
 
-내 커스텀 Claude Code statusline 스킬. 한 set 의 쉘 스크립트 + 훅 +
+내 커스텀 Claude Code statusline 스킬. 한 set 의 쉘 스크립트 +
 설정을 다른 PC 로 한 번에 이식하기 위한 도구.
 
 ## 어떤 모양으로 나오는지
 
-정상 동작 시 최대 9 줄까지 출력된다 (실제 출력은 ANSI 컬러 처리 — 아래는
+정상 동작 시 최대 8 줄까지 출력된다 (실제 출력은 ANSI 컬러 처리 — 아래는
 컬러를 지운 샘플).
 
 ```
-● Working · Bash · 0:12
 navyzal | main (wt: feature-x)
 ~/Workspace/my-project
 Claude: me@example.com | Codex: me@example.com
@@ -19,15 +18,6 @@ Claude: me@example.com | Codex: me@example.com
 Codex Review ~5h █░░░░░░░░░  14% | 4:02 | (4/24 23:30) [2m ago]
 Codex Review ~7d ██░░░░░░░░  18% | 6:22:11 | (5/1 12:00) [2m ago]
 ```
-
-### 활동 배너 (첫 줄) 상태 변화
-
-- `● Working · <tool> · 0:12` — 턴이 진행 중. 도구 이름과 턴 경과 시간을 같이 표시.
-- `⏳ Wait · 0:34` — 모델 응답은 끝났지만 `run_in_background` Bash / Agent 등
-  비동기 작업이 아직 열려 있는 상태. 모든 비동기가 닫히는 시점에 `Done` 으로 전환.
-- `✓ Done · 3s ago` — 턴 종료 직후 (60s 동안 유지). 타임스탬프는 마지막 비동기
-  작업이 실제로 끝난 시점 기준이라 `Wait` 가 길었어도 정확함.
-- `○ Idle` — 유휴.
 
 ### Codex 줄 변형
 
@@ -39,7 +29,6 @@ Codex Review ~7d ██░░░░░░░░  18% | 6:22:11 | (5/1 12:00) [2m
 
 ### 컬러 규칙 (실제 출력)
 
-- `● Working` 주황, `✓ Done` 녹색, `○ Idle` 회색.
 - `[Context Window]` 바는 임계값별 녹→황→적 (곧 한계인지 한눈에).
 - `*Claude Code` 바는 Claude 브랜드 오렌지, `Codex` 바는 Codex 블루 —
   공급자 식별을 위해 퍼센트와 무관하게 고정.
@@ -61,9 +50,8 @@ git clone <git-remote-url> Vic_Statusline
 ```
 
 설치는 `SKILL.md` 의 "Install" 절차대로 진행되며:
-- `~/.claude/{statusline-command.sh, scripts/claude-activity.sh, scripts/codex-usage.sh}` 복사
-- `~/.claude/settings.json` 의 `statusLine` + 5 개 훅 (UserPromptSubmit / PreToolUse /
-  PostToolUse / Stop / SubagentStop) 을 머지 (기존 키 보존)
+- `~/.claude/{statusline-command.sh, scripts/codex-usage.sh}` 복사
+- `~/.claude/settings.json` 의 `statusLine` 을 머지 (기존 키 보존)
 - 기존 파일은 모두 `.bak.<ts>` 로 백업
 
 설치 후 Claude Code 재시작.
@@ -76,7 +64,7 @@ statusline 스크립트를 수정한 뒤:
 "Vic_Statusline 동기화"   ← 자연어로 호출
 ```
 
-→ 라이브 `~/.claude/...` 의 3 개 스크립트가 이 레포의 `assets/` 로 복사됨.
+→ 라이브 `~/.claude/...` 의 2 개 스크립트가 이 레포의 `assets/` 로 복사됨.
 → 그 다음 `git add -A && git commit && git push`.
 
 ## 의존성
@@ -95,6 +83,5 @@ Vic_Statusline/
 ├── README.md         # 이 파일
 └── assets/
     ├── statusline-command.sh        # 메인 렌더러
-    ├── claude-activity.sh           # 활동 배너 상태 머신 (Working/Wait/Done/Idle)
     └── codex-usage.sh               # Codex 사용량 (live RPC + sqlite 폴백)
 ```
